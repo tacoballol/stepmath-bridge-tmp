@@ -1,0 +1,21 @@
+name: Fetch S450
+on:
+  push:
+    paths:
+      - '.github/workflows/fetch450.yml'
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify S450
+        run: |
+          curl -L --retry 3 -o S450.g3a https://aka.doubaocdn.com/s/6oxUYVBh1N
+          echo "c9574e8cbb1456dae12f2aa0ec7de40e9b216a69bd0ccb358ced43677662202e  S450.g3a" | sha256sum -c -
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add S450.g3a
+          git commit -m "Add S450.g3a"
+          git push

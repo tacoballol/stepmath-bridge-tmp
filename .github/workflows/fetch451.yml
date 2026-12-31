@@ -1,0 +1,23 @@
+name: fetch451
+on:
+  push:
+    paths: ['.github/workflows/fetch451.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify S451
+        run: |
+          curl -L --fail --retry 5 -o S451.g3a https://aka.doubaocdn.com/s/hjEsUSrGV1
+          echo "1e4ea5ac86c1d8c46d6e2e1e1f03f1cfd83b1fbc0a7728922ce1024c50cf2d87  S451.g3a" | sha256sum -c -
+      - name: Commit binary
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add S451.g3a
+          git commit -m "Add verified S451.g3a" || echo "No changes"
+          git push

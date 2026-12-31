@@ -1,0 +1,25 @@
+name: fetch445
+on:
+  push:
+    branches: [ main ]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download binary
+        run: |
+          set -e
+          curl -fL --retry 3 --connect-timeout 20 -o S445.g3a "https://aka.doubaocdn.com/s/U6UBsGS0bk"
+          ls -la S445.g3a
+          sha256sum S445.g3a
+          echo "68ab501dda8b14423688dc4a7e43bb06fdd0bbbc6c67fa04b5cc9da42a191528  S445.g3a" | sha256sum -c -
+      - name: Commit binary
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add S445.g3a
+          git commit -m "add S445.g3a" || true
+          git push

@@ -1,0 +1,25 @@
+name: fetch448
+on:
+  push:
+    branches: [ main ]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download binary
+        run: |
+          set -e
+          curl -fL --retry 3 --connect-timeout 20 -o S448.g3a "https://aka.doubaocdn.com/s/KwrYYFGSR9"
+          ls -la S448.g3a
+          sha256sum S448.g3a
+          echo "0965cd8c3206f4222f0609a9bcc7987e21960caea01bec08a5f96e306a0b78a5  S448.g3a" | sha256sum -c -
+      - name: Commit binary
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add S448.g3a
+          git commit -m "add S448.g3a" || true
+          git push

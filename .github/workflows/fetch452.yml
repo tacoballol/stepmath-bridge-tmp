@@ -1,0 +1,25 @@
+name: fetch452
+on:
+  push:
+    paths:
+      - '.github/workflows/fetch452.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download S452 binaries
+        run: |
+          curl -L --fail --retry 3 -o S452.g3a https://aka.doubaocdn.com/s/SHzQBgVyE5
+          curl -L --fail --retry 3 -o StepMath452_src.zip https://aka.doubaocdn.com/s/oIZnG5DIL4
+          ls -la S452.g3a StepMath452_src.zip
+      - name: Commit artifacts
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add S452.g3a StepMath452_src.zip
+          git commit -m "Add S452.g3a and StepMath452_src.zip" || true
+          git push
